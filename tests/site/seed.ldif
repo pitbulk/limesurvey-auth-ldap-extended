@@ -1,0 +1,72 @@
+dn: ou=people,dc=example,dc=com
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=staff,dc=example,dc=com
+objectClass: organizationalUnit
+ou: staff
+
+dn: ou=groups,dc=example,dc=com
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=jane,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: jane
+cn: Jane Doe
+sn: Doe
+mail: jane@example.com
+departmentNumber: Sales
+departmentNumber: Research
+employeeType: Editors
+userPassword: @PASSWORD@
+
+dn: uid=bob,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: bob
+cn: Bob Roe
+sn: Roe
+mail: bob@example.com
+departmentNumber: Sales
+userPassword: @PASSWORD@
+
+dn: uid=nomail,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: nomail
+cn: No Mail
+sn: Mail
+userPassword: @PASSWORD@
+
+dn: uid=admin,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: admin
+cn: LDAP Admin
+sn: Admin
+mail: ldap-admin@example.com
+employeeType: Editors
+userPassword: @PASSWORD@
+
+dn: uid=shy,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: shy
+cn: Shy Person
+sn: Person
+mail: shy@example.com
+employeeType: Editors
+userPassword: @PASSWORD@
+
+dn: cn=limesurvey,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: limesurvey
+member: uid=jane,ou=people,dc=example,dc=com
+
+dn: cn=Señores,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: Señores
+member: uid=jane,ou=people,dc=example,dc=com
+
+dn: cn=lsusers,ou=groups,dc=example,dc=com
+objectClass: posixGroup
+cn: lsusers
+gidNumber: 5000
+memberUid: jane
