@@ -7,7 +7,7 @@
         <lastUpdate>2026-12-30</lastUpdate>
         <author>Sixto Martin</author>
         <authorUrl>https://saml.info</authorUrl>
-        <version>1.1.0</version>
+        <version>1.1.1</version>
         <license>GNU General Public License version 2 or later</license>
         <description><![CDATA[Plugin: LDAP login that also updates names and emails, and assigns user groups and roles from LDAP. Replaces the core plugin AuthLDAP.]]></description>
         <supportUrl>https://saml.info</supportUrl>

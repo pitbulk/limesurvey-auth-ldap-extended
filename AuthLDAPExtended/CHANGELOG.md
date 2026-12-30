@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1 - LimeSurvey 6.x and 7.x - 2026-12-30
+
+If you update from version 1.0.0, read the notes of version 1.1.0 first.
+
+### Fixed
+
+- Active Directory: the log only said "Invalid credentials" for every login that the server refused. Now it also says the reason: the account is disabled, has expired or is locked, the password has expired, the user must change the password... The user reads the same message as before.
+
+### Added
+
+- The errors of LDAP in the log have the details that the server gives.
+
 ## 1.1.0 -  LimeSurvey 6.x and 7.x - 2026-12-30
 
 **If you customized auth_ldap_hooks.php, copy it to application/config before updating to this version.** LimeSurvey deletes the folder of the plugin when it updates it. After updating, read the "Changed" section and check the settings: some of them were not applied before.

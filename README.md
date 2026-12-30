@@ -8,7 +8,7 @@ LDAP login for the administration of LimeSurvey 6 and 7. It replaces the core pl
 - A log of the logins, the errors, and the changes of users, groups and roles.
 - Hooks: PHP functions of your own to decide who can log in, and to change the data, the groups and the roles.
 
-This page is a summary. The complete guide, with images: [PDF](LimeSurvey_AuthLDAPExtended_1.1.0.pdf), [Word](LimeSurvey_AuthLDAPExtended_1.1.0.docx).
+This page is a summary. The complete guide, with images: [PDF](LimeSurvey_AuthLDAPExtended_1.1.1.pdf), [Word](LimeSurvey_AuthLDAPExtended_1.1.1.docx).
 
 The changes of each version: [CHANGELOG.md](AuthLDAPExtended/CHANGELOG.md).
 
@@ -50,7 +50,7 @@ With the mode "Simple bind" there is no search account. The login name is the pr
 
 Use `ldaps://` or Start-TLS. If the certificate of the LDAP server is not signed by a known authority, add the certificate of the authority to the LDAP configuration of the web server (`TLS_CACERT` in `ldap.conf`).
 
-**To test**, stay logged in as administrator and try the login in a private window. After three failed logins, LimeSurvey blocks the IP address for 10 minutes. If something fails, turn on "Enable logger" and read `tmp/runtime/plugin.log`.
+**To test**, stay logged in as administrator and try the login in a private window. After three failed logins, LimeSurvey blocks the IP address for 10 minutes. If something fails, turn on "Enable logger" and read `tmp/runtime/plugin.log`. With Active Directory, it also says if the account is disabled, has expired or is locked, or if the user must change the password.
 
 ## Users
 
