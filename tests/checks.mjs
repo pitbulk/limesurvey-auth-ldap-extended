@@ -525,7 +525,13 @@ export const tests = [
     t.equal(seen(await login(site, 'jane')), 'in', 'login with the stored password of the search account');
   }],
   ['settings: the password of the search account is stored encrypted', async (site, t) => {
-    await site.set({ binddn: `uid=bob,${PEOPLE}` });
+    const inDatabase = async () => (await site.rows(`SELECT value FROM lime_plugin_settings WHERE plugin_id = ${site.pluginId} AND \`key\` = 'bindpwd'`))[0]?.[0] ?? '';
+    // As 1.0.0 stored it: it is encrypted when the page is saved, without typing it again
+    await site.set({ binddn: `uid=bob,${PEOPLE}`, bindpwd: site.password });
+    await (await settingsPage(site)).save();
+    t.ok((await inDatabase()).length > 20 && !(await inDatabase()).includes(site.password), 'the one of an earlier version, after saving the page');
+    t.equal(seen(await login(site, 'jane')), 'in', 'login with the one of an earlier version');
+    await site.set({ bindpwd: undefined });
     const { save } = await settingsPage(site);
     await save({ bindpwd: site.password });
     const stored = await site.rows(`SELECT value FROM lime_plugin_settings WHERE plugin_id = ${site.pluginId} AND \`key\` = 'bindpwd'`);

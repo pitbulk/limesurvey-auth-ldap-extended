@@ -127,9 +127,11 @@ class AuthLDAPExtended extends AuthLDAP
             if (
                 in_array($type, ['separator', 'info'], true)
                 || ($value === null && $type !== 'checkbox') // a box that is not ticked also comes as null
-                || ($type === 'password' && $value === self::PASSWORD_PLACEHOLDER)
             ) {
                 unset($settings[$name]);
+            } elseif ($type === 'password' && $value === self::PASSWORD_PLACEHOLDER) {
+                // Saved again, to encrypt the one that an earlier version stored as it was
+                $settings[$name] = $this->get($name);
             }
         }
 
