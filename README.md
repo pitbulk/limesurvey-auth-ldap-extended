@@ -8,6 +8,8 @@ LDAP login for the administration of LimeSurvey 6 and 7. It replaces the core pl
 - A log of the logins, the errors, and the changes of users, groups and roles.
 - Hooks: PHP functions of your own to decide who can log in, and to change the data, the groups and the roles.
 
+This page is a summary. The complete guide, with images: [PDF](LimeSurvey_AuthLDAPExtended_1.1.0.pdf), [Word](LimeSurvey_AuthLDAPExtended_1.1.0.docx).
+
 ## Requirements
 
 - LimeSurvey 6.x or 7.x. Tested with 6.0.7, 6.17.19, 7.0.15, 7.11.0 and 7.16.0.
