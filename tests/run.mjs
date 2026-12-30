@@ -1,9 +1,10 @@
 // Checks the plugin inside real LimeSurvey sites, each with its own MariaDB and OpenLDAP. See README.md
-//   node tests/run.mjs [--only <text>] [--keep] [--sites <n>] [--build] [version ...]
+//   node tests/run.mjs [--only <text>] [--keep] [--sites <n>] [--build] [--ad] [version ...]
 // --keep leaves the sites running, and the next run uses them. --sites is how many share the checks of each version.
-// --build makes the images again
+// --build makes the images again. --ad runs the checks with an Active Directory domain, instead of the other ones
 import { register, Site } from './site.mjs';
-import { tests } from './checks.mjs';
+import { tests as general } from './checks.mjs';
+import { Domain, tests as withDomain } from './ad.mjs';
 
 const VERSIONS = {
   '6.0.7+230515': '8.1', // the first version of LimeSurvey 6 in config.xml
@@ -16,14 +17,19 @@ const args = process.argv.slice(2);
 const only = args.includes('--only') ? args.splice(args.indexOf('--only'), 2)[1].toLowerCase() : '';
 const keep = args.includes('--keep') && args.splice(args.indexOf('--keep'), 1);
 if (args.includes('--build')) args.splice(args.indexOf('--build'), 1);
+const domain = args.includes('--ad') && args.splice(args.indexOf('--ad'), 1) && new Domain();
+const tests = domain ? withDomain : general;
 const share = args.includes('--sites') ? Number(args.splice(args.indexOf('--sites'), 2)[1]) : 2;
 const versions = Object.keys(VERSIONS).filter((v) => !args.length || args.some((a) => v === a || v.startsWith(`${a}.`) || v.startsWith(`${a}+`)));
 if (!versions.length) throw new Error(`Versions: ${Object.keys(VERSIONS).join(', ')}`);
 
 const sites = versions.flatMap((version) => Array.from({ length: share }, (_, i) => new Site({ version, php: VERSIONS[version], port: 8480 + 10 * i + Object.keys(VERSIONS).indexOf(version) })));
 const chosen = tests.filter(([name]) => name.toLowerCase().includes(only));
-const record = await register({ repo: 'limesurvey-auth-ldap-extended', suite: 'site', sites: sites.map((s) => `localhost:${s.port}`), steps: ['checks'], expectSeconds: 600 });
-const clean = () => (keep ? null : Promise.all(sites.map((s) => s.stop())));
+const record = await register({ repo: 'limesurvey-auth-ldap-extended', suite: domain ? 'ad' : 'site', sites: sites.map((s) => `localhost:${s.port}`), steps: ['checks'], expectSeconds: 600 });
+const clean = async () => {
+  if (domain) await domain.stop();
+  if (!keep) await Promise.all(sites.map((s) => s.stop()));
+};
 process.on('SIGINT', async () => { await clean(); record?.end('stopped'); process.exit(130); });
 
 class Checker {
@@ -43,6 +49,7 @@ async function check(site) {
   try {
     await (builds[site.image] ??= site.build());
     if (!(keep && await site.reuse())) await site.start();
+    if (domain) { await domainStart; await domain.join(site); }
   } catch (error) {
     console.log(`${label} did not start: ${error.message}`);
     return { site, results: [{ name: 'start', failures: [error.message] }] };
@@ -73,6 +80,8 @@ async function check(site) {
 }
 
 record?.stepStart('checks');
+const domainStart = domain ? domain.start() : null;
+domainStart?.catch(() => {}); // the sites say it
 const all = await Promise.all(sites.map(check));
 await clean();
 console.log('');
