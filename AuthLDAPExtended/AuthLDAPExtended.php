@@ -41,6 +41,18 @@ class AuthLDAPExtended extends AuthLDAP
 
     /** LDAP errors that are not about the user: server down, protocol, TLS required, busy, unavailable, timeout... */
     private const SERVICE_ERRORS = [-1, 1, 2, 3, 7, 8, 13, 51, 52, 80, 81, 82, 85, 91];
+    /** Active Directory gives the same error for all of these, with "data 533" in its details */
+    private const ACTIVE_DIRECTORY_REASONS = [
+        '525' => 'the user does not exist',
+        '52e' => 'wrong username or password',
+        '530' => 'the user cannot log in at this time',
+        '531' => 'the user cannot log in from this computer',
+        '532' => 'the password has expired',
+        '533' => 'the account is disabled',
+        '701' => 'the account has expired',
+        '773' => 'the user must change the password',
+        '775' => 'the account is locked',
+    ];
 
     protected static $description = 'LDAP login that also updates names and emails, and assigns user groups and roles from LDAP. Replaces the core plugin AuthLDAP.';
     protected static $name = 'LDAPExtended';
@@ -833,7 +845,15 @@ class AuthLDAPExtended extends AuthLDAP
      */
     private function getLdapError($connection)
     {
-        return sprintf('%s (%d)', ldap_error($connection), ldap_errno($connection));
+        $error = sprintf('%s (%d)', ldap_error($connection), ldap_errno($connection));
+        $details = '';
+        @ldap_get_option($connection, LDAP_OPT_DIAGNOSTIC_MESSAGE, $details);
+        $details = trim((string)$details, "\0..\x20");
+        if (preg_match('/\bdata ([0-9a-f]+)\b/i', $details, $matches) && isset(self::ACTIVE_DIRECTORY_REASONS[strtolower($matches[1])])) {
+            $error .= ', ' . self::ACTIVE_DIRECTORY_REASONS[strtolower($matches[1])];
+        }
+
+        return $details === '' ? $error : $error . '. Details: ' . $details;
     }
 
     /**
