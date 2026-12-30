@@ -1,0 +1,4 @@
+.DS_Store
+/dist/
+/tests/.work/
+/AuthLDAPExtended/auth_ldap_hooks.php

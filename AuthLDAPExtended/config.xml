@@ -4,16 +4,17 @@
         <name>AuthLDAPExtended</name>
         <type>plugin</type>
         <creationDate>2025-05-15</creationDate>
-        <lastUpdate>2025-05-15</lastUpdate>
+        <lastUpdate>2026-12-30</lastUpdate>
         <author>Sixto Martin</author>
-        <authorUrl>http://saml.info</authorUrl>
-        <version>1.0.0</version>
+        <authorUrl>https://saml.info</authorUrl>
+        <version>1.1.0</version>
         <license>GNU General Public License version 2 or later</license>
-        <description><![CDATA[Plugin: LDAP authentication that extends the AuthLDAP base plugin]]></description>
+        <description><![CDATA[Plugin: LDAP login that also updates names and emails, and assigns user groups and roles from LDAP. Replaces the core plugin AuthLDAP.]]></description>
         <supportUrl>https://saml.info</supportUrl>
     </metadata>
 
     <compatibility>
+        <version>7.0</version>
         <version>6.0</version>
     </compatibility>
 
